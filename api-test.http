@@ -1,0 +1,154 @@
+### SmartTrack API Test Requests
+### Используйте IntelliJ IDEA HTTP Client для выполнения этих запросов
+### Нажмите зеленую кнопку ▶️ рядом с каждым запросом
+
+### ============================================
+### 1. РЕГИСТРАЦИЯ И АВТОРИЗАЦИЯ
+### ============================================
+
+### Регистрация нового пользователя
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### Авторизация (получение JWT токена)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### ============================================
+### 2. РАБОТА С ГРУППАМИ ЗАДАЧ
+### ============================================
+### ⚠️ ВАЖНО: Замените YOUR_TOKEN_HERE на реальный JWT токен из шага 1!
+
+### Создать группу задач
+POST http://localhost:8080/api/groups
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "name": "Учеба"
+}
+
+### Получить все группы пользователя
+GET http://localhost:8080/api/groups
+Authorization: Bearer YOUR_TOKEN_HERE
+
+### Переименовать группу (замените {id} на реальный ID группы)
+PUT http://localhost:8080/api/groups/1
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "name": "Новое название группы"
+}
+
+### Удалить группу (замените {id} на реальный ID группы)
+DELETE http://localhost:8080/api/groups/1
+Authorization: Bearer YOUR_TOKEN_HERE
+
+### ============================================
+### 3. РАБОТА С ЗАДАЧАМИ
+### ============================================
+
+### Создать задачу без группы
+POST http://localhost:8080/api/tasks
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "title": "Изучить Spring Boot",
+  "description": "Изучить основы Spring Boot и REST API",
+  "status": "PLANNED"
+}
+
+### Создать задачу в группе (замените taskGroupId на реальный ID группы)
+POST http://localhost:8080/api/tasks
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "title": "Сделать домашнее задание",
+  "description": "Выполнить все задания по Spring",
+  "status": "PLANNED",
+  "taskGroupId": 1
+}
+
+### Получить все задачи пользователя
+GET http://localhost:8080/api/tasks
+Authorization: Bearer YOUR_TOKEN_HERE
+
+### Обновить задачу (замените {id} на реальный ID задачи)
+PUT http://localhost:8080/api/tasks/1
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "title": "Обновленное название задачи",
+  "description": "Обновленное описание",
+  "status": "IN_PROGRESS",
+  "taskGroupId": 1
+}
+
+### Изменить статус задачи на "В работе"
+PUT http://localhost:8080/api/tasks/1
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "title": "Изучить Spring Boot",
+  "description": "Изучить основы Spring Boot и REST API",
+  "status": "IN_PROGRESS"
+}
+
+### Изменить статус задачи на "Сделана"
+PUT http://localhost:8080/api/tasks/1
+Authorization: Bearer YOUR_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "title": "Изучить Spring Boot",
+  "description": "Изучить основы Spring Boot и REST API",
+  "status": "DONE"
+}
+
+### Удалить задачу (замените {id} на реальный ID задачи)
+DELETE http://localhost:8080/api/tasks/1
+Authorization: Bearer YOUR_TOKEN_HERE
+
+### ============================================
+### 4. АДМИНИСТРАТИВНЫЕ ФУНКЦИИ
+### ============================================
+### ⚠️ Требуется роль ADMIN!
+
+### Получить список всех пользователей
+GET http://localhost:8080/api/admin/users
+Authorization: Bearer ADMIN_TOKEN_HERE
+
+### Получить все задачи в системе
+GET http://localhost:8080/api/admin/tasks
+Authorization: Bearer ADMIN_TOKEN_HERE
+
+### Получить все группы задач
+GET http://localhost:8080/api/admin/groups
+Authorization: Bearer ADMIN_TOKEN_HERE
+
+### Получить задачи конкретного пользователя
+GET http://localhost:8080/api/admin/users/1/tasks
+Authorization: Bearer ADMIN_TOKEN_HERE
+
+### Получить статистику
+GET http://localhost:8080/api/admin/statistics
+Authorization: Bearer ADMIN_TOKEN_HERE
+
+
+
+

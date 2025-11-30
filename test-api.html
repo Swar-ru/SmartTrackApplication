@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartTrack API Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        h2 {
+            color: #666;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .error {
+            border-left-color: #f44336;
+            background-color: #ffebee;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 SmartTrack API Tester</h1>
+
+    <!-- Регистрация -->
+    <div class="container">
+        <h2>1. Регистрация</h2>
+        <label>Email:</label>
+        <input type="email" id="registerEmail" placeholder="user@example.com" value="user@example.com">
+        <label>Пароль:</label>
+        <input type="password" id="registerPassword" placeholder="password123" value="password123">
+        <button onclick="register()">Зарегистрироваться</button>
+        <div id="registerResult" class="result" style="display:none;"></div>
+    </div>
+
+    <!-- Авторизация -->
+    <div class="container">
+        <h2>2. Авторизация (получить JWT токен)</h2>
+        <label>Email:</label>
+        <input type="email" id="loginEmail" placeholder="user@example.com" value="user@example.com">
+        <label>Пароль:</label>
+        <input type="password" id="loginPassword" placeholder="password123" value="password123">
+        <button onclick="login()">Войти</button>
+        <div id="loginResult" class="result" style="display:none;"></div>
+    </div>
+
+    <!-- Работа с задачами -->
+    <div class="container">
+        <h2>3. Работа с задачами</h2>
+        <label>JWT Токен (скопируйте из шага 2):</label>
+        <textarea id="jwtToken" rows="3" placeholder="Вставьте JWT токен сюда"></textarea>
+        
+        <h3>Создать задачу</h3>
+        <label>Название:</label>
+        <input type="text" id="taskTitle" placeholder="Новая задача">
+        <label>Описание:</label>
+        <textarea id="taskDescription" rows="2" placeholder="Описание задачи"></textarea>
+        <button onclick="createTask()">Создать задачу</button>
+        
+        <h3>Получить все задачи</h3>
+        <button onclick="getTasks()">Получить задачи</button>
+        
+        <div id="tasksResult" class="result" style="display:none;"></div>
+    </div>
+
+    <!-- Работа с группами -->
+    <div class="container">
+        <h2>4. Работа с группами задач</h2>
+        <label>JWT Токен:</label>
+        <textarea id="jwtTokenGroups" rows="2" placeholder="Вставьте JWT токен сюда"></textarea>
+        
+        <h3>Создать группу</h3>
+        <input type="text" id="groupName" placeholder="Название группы">
+        <button onclick="createGroup()">Создать группу</button>
+        
+        <h3>Получить все группы</h3>
+        <button onclick="getGroups()">Получить группы</button>
+        
+        <div id="groupsResult" class="result" style="display:none;"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+
+        function showResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'result' + (isError ? ' error' : '');
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function register() {
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                showResult('registerResult', data, !response.ok);
+            } catch (error) {
+                showResult('registerResult', { error: error.message }, true);
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                showResult('loginResult', data, !response.ok);
+                
+                // Автоматически заполнить токен в других полях
+                if (data.token) {
+                    document.getElementById('jwtToken').value = data.token;
+                    document.getElementById('jwtTokenGroups').value = data.token;
+                }
+            } catch (error) {
+                showResult('loginResult', { error: error.message }, true);
+            }
+        }
+
+        async function createTask() {
+            const token = document.getElementById('jwtToken').value;
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            
+            if (!token) {
+                alert('Сначала получите JWT токен через авторизацию!');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/tasks`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ title, description })
+                });
+                
+                const data = await response.json();
+                showResult('tasksResult', data, !response.ok);
+            } catch (error) {
+                showResult('tasksResult', { error: error.message }, true);
+            }
+        }
+
+        async function getTasks() {
+            const token = document.getElementById('jwtToken').value;
+            
+            if (!token) {
+                alert('Сначала получите JWT токен через авторизацию!');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/tasks`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                showResult('tasksResult', data, !response.ok);
+            } catch (error) {
+                showResult('tasksResult', { error: error.message }, true);
+            }
+        }
+
+        async function createGroup() {
+            const token = document.getElementById('jwtTokenGroups').value;
+            const name = document.getElementById('groupName').value;
+            
+            if (!token) {
+                alert('Сначала получите JWT токен через авторизацию!');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/task-groups`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name })
+                });
+                
+                const data = await response.json();
+                showResult('groupsResult', data, !response.ok);
+            } catch (error) {
+                showResult('groupsResult', { error: error.message }, true);
+            }
+        }
+
+        async function getGroups() {
+            const token = document.getElementById('jwtTokenGroups').value;
+            
+            if (!token) {
+                alert('Сначала получите JWT токен через авторизацию!');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/task-groups`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                showResult('groupsResult', data, !response.ok);
+            } catch (error) {
+                showResult('groupsResult', { error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
